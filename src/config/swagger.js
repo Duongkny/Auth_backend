@@ -14,12 +14,12 @@ const options = {
 
         servers: [
             {
-                url: "http://localhost:3000",
-                description: "Development Server",
-            },
-            {
                 url: "https://auth-nodejs-w105.onrender.com",
                 description: "Production Server",
+            },
+              {
+                url: "http://localhost:3000",
+                description: "Development Server",
             },
         ],
 
