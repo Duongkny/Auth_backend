@@ -1,6 +1,5 @@
-require("dotenv").config();
 
-const transporter = require("./config/mail");
+require("dotenv").config();
 
 const app = require("./app");
 const prisma = require("./config/prisma");
@@ -14,11 +13,9 @@ async function startServer() {
 
     console.log("MySQL connected successfully");
 
-    await transporter.verify();
-    console.log("SMTP connected successfully");
-
-    app.listen(PORT, () => {
-      console.log(`Server running at http://localhost:${PORT}`);
+    // Khởi động HTTP server
+    app.listen(PORT, "0.0.0.0", () => {
+      console.log(`Server running on port ${PORT}`);
     });
   } catch (error) {
     console.error("Server startup failed:", error);
