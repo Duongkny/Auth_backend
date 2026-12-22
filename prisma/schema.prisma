@@ -1,0 +1,76 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+model User {
+  id           String @id @default(uuid()) @db.Char(36)
+  name         String @db.VarChar(100)
+  email        String @unique @db.VarChar(191)
+  passwordHash String @db.VarChar(255)
+
+  role       UserRole @default(USER)
+  isVerified Boolean  @default(false)
+
+  refreshSessions       RefreshSession[]
+  passwordResetOtps     PasswordResetOtp[]
+  emailVerificationOtps EmailVerificationOtp[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model RefreshSession {
+  id        String @id @default(uuid()) @db.Char(36)
+  userId    String @db.Char(36)
+  tokenHash String @unique @db.VarChar(255)
+
+  expiresAt DateTime
+  revokedAt DateTime?
+
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model PasswordResetOtp {
+  id                  String    @id @default(uuid()) @db.Char(36)
+  userId              String    @db.Char(36)
+  otpHash             String    @db.VarChar(255)
+  attempts            Int       @default(0)
+  expiresAt           DateTime
+  usedAt              DateTime?
+  resetTokenHash      String?   @db.VarChar(255)
+  resetTokenExpiresAt DateTime?
+  createdAt           DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+}
+
+model EmailVerificationOtp {
+  id        String    @id @default(uuid()) @db.Char(36)
+  userId    String    @db.Char(36)
+  otpHash   String    @db.VarChar(255)
+  attempts  Int       @default(0)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+}
