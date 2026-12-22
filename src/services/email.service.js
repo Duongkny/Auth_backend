@@ -4,6 +4,7 @@ const { Resend } = require("resend");
 const resend = new Resend(process.env.RESEND_API_KEY);
 
 const sendEmail = async ({ email, subject, text, html }) => {
+  console.log("Resend sender:", process.env.SMTP_FROM);
   const { data, error } = await resend.emails.send({
     from: `"Auth Backend" <${process.env.SMTP_FROM}>`,
     to: email,
