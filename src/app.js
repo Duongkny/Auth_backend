@@ -8,6 +8,12 @@ const errorMiddleware = require("./middlewares/error.middleware");
 
 const app = express();
 // Swagger API Documentation
+// Swagger JSON
+app.get("/api-docs.json", (req, res) => {
+  res.json(swaggerSpec);
+});
+
+// Swagger API Documentation
 app.use(
   "/api-docs",
   swaggerUi.serve,
